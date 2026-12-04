@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Slate-Projekt verbinden",
+        "description": "Gib den Freigabe-/Sync-Code eines Slate-To-Do- oder Kanban-Projekts ein (z. B. NTG-4A9B-2E8F). Alle Daten werden lokal in Home Assistant mit Slates Zero-Knowledge-Verschlüsselung entschlüsselt.",
+        "data": {
+          "invite_code": "Slate Freigabe- / Sync-Code",
+          "custom_name": "Listenname (optional)",
+          "server_url": "Sync-Server-URL",
+          "scan_interval": "Sync-Intervall (Sekunden)"
+        },
+        "data_description": {
+          "invite_code": "Füge den NTG-XXXX-XXXX-Code (oder QR-Inhalt) aus dem Teilen-Menü in Slate ein.",
+          "custom_name": "Leer lassen, um den entschlüsselten Projektnamen aus Slate zu verwenden.",
+          "server_url": "Basis-URL deines Slate-Sync-Backends (Standard: https://notes-backend.ntgstudios.de).",
+          "scan_interval": "Wie oft Home Assistant nach Änderungen sucht (15–3600 Sekunden)."
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Ungültiges Slate-Code-Format. Erwartet wird ein Code wie NTG-4A9B-2E8F.",
+      "team_code_unsupported": "Team-Einladungscodes (TEAM-XXXX-XXXX) benötigen einen Team-Account. Bitte verwende stattdessen einen Projekt-Freigabecode (NTG-XXXX-XXXX).",
+      "invalid_url": "Ungültige Server-URL. Muss mit http:// oder https:// beginnen.",
+      "cannot_connect": "Der Slate-Sync-Server konnte nicht erreicht werden. Prüfe Netzwerkverbindung und Server-URL.",
+      "project_not_found": "Für diesen Code wurde kein Projekt auf dem Server gefunden. Öffne zuerst „Teilen“ in Slate, um das Projekt hochzuladen.",
+      "decryption_failed": "Die Projektdaten konnten mit diesem Code nicht entschlüsselt werden. Bitte überprüfe den Code.",
+      "unknown": "Beim Verbinden mit Slate ist ein unerwarteter Fehler aufgetreten."
+    },
+    "abort": {
+      "already_configured": "Dieses Slate-Projekt ist bereits in Home Assistant eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Slate-Listenoptionen",
+        "description": "Passe den Anzeigenamen oder das Aktualisierungsintervall für diese Slate-To-Do-Liste an.",
+        "data": {
+          "custom_name": "Listenname (optional)",
+          "scan_interval": "Sync-Intervall (Sekunden)"
+        },
+        "data_description": {
+          "custom_name": "Leer lassen, um den entschlüsselten Projektnamen aus Slate zu verwenden.",
+          "scan_interval": "Abrufintervall in Sekunden (15–3600)."
+        }
+      }
+    }
+  }
+}

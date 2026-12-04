@@ -1,0 +1,13 @@
+{
+  "domain": "slate",
+  "name": "Slate",
+  "codeowners": ["@ntgstudios"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://gitlab.com/ntgstudios/ntg-notes-releases",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://gitlab.com/ntgstudios/ntg-notes-releases/-/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

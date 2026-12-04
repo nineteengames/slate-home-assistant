@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Slate Project",
+        "description": "Enter the share/sync code of a Slate to-do or Kanban project (e.g. NTG-4A9B-2E8F). All data is decrypted locally in Home Assistant using Slate's zero-knowledge encryption.",
+        "data": {
+          "invite_code": "Slate Share / Sync Code",
+          "custom_name": "List Name (optional)",
+          "server_url": "Sync Server URL",
+          "scan_interval": "Sync Interval (seconds)"
+        },
+        "data_description": {
+          "invite_code": "Paste the NTG-XXXX-XXXX share code (or QR payload) from Slate's Share menu.",
+          "custom_name": "Leave blank to use the decrypted project title from Slate.",
+          "server_url": "Base URL of your Slate sync backend (defaults to https://notes-backend.ntgstudios.de).",
+          "scan_interval": "How often Home Assistant polls for remote changes (15–3600 seconds)."
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Invalid Slate share code format. Expected a code like NTG-4A9B-2E8F.",
+      "team_code_unsupported": "Team invite codes (TEAM-XXXX-XXXX) require a team account. Please use a project share code (NTG-XXXX-XXXX) instead.",
+      "invalid_url": "Invalid server URL. Must start with http:// or https://.",
+      "cannot_connect": "Could not reach the Slate sync server. Check your network and server URL.",
+      "project_not_found": "No project was found on the server for this share code. Open Share in Slate first to trigger an initial upload.",
+      "decryption_failed": "Project data could not be decrypted with this share code. Verify the code and try again.",
+      "unknown": "An unexpected error occurred while connecting to Slate."
+    },
+    "abort": {
+      "already_configured": "This Slate project is already configured in Home Assistant."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Slate List Options",
+        "description": "Adjust the display name or background polling interval for this Slate to-do list.",
+        "data": {
+          "custom_name": "List Name (optional)",
+          "scan_interval": "Sync Interval (seconds)"
+        },
+        "data_description": {
+          "custom_name": "Leave blank to use the decrypted project title from Slate.",
+          "scan_interval": "Polling interval in seconds (15–3600)."
+        }
+      }
+    }
+  }
+}
