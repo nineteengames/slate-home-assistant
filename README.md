@@ -1,6 +1,6 @@
 # Slate for Home Assistant
 
-Connect any **Slate** to-do (Quick Capture) or Kanban project directly to **Home Assistant** as a native **To-Do List** entity—using only your existing Slate share/sync code (`NTG-XXXX-XXXX`).
+Connect any **[Slate]([https://www.codecademy.com](https://gitlab.com/ntgstudios/ntg-notes-releases/-/releases))** to-do (Quick Capture) or Kanban project directly to **Home Assistant** as a native **To-Do List** entity—using only your existing Slate share/sync code (`NTG-XXXX-XXXX`).
 
 - **Zero extra backend setup:** Talks directly to Slate's existing `/sync` routes with zero tokens, accounts, or new APIs.
 - **Byte-for-byte Zero-Knowledge E2EE:** Replicates Slate's `v2:` **AES-256-GCM + PBKDF2-HMAC-SHA256 (600,000 iterations)** encryption (plus legacy `v1` decryption) locally inside Home Assistant.
