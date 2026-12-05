@@ -195,6 +195,8 @@ def format_slate_due_date(
         return local_dt.strftime("%Y-%m-%dT%H:%M")
     if isinstance(due, date):
         return due.isoformat()
+    if isinstance(due, str):
+        return due.strip()
     return ""
 
 

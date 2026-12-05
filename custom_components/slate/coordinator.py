@@ -75,7 +75,6 @@ class SlateDataUpdateCoordinator(DataUpdateCoordinator[SlateProjectState]):
             due=due,
         )
         self.async_set_updated_data(new_state)
-        await self.async_request_refresh()
 
     async def async_update_item(
         self,
@@ -99,10 +98,8 @@ class SlateDataUpdateCoordinator(DataUpdateCoordinator[SlateProjectState]):
             update_due=update_due,
         )
         self.async_set_updated_data(new_state)
-        await self.async_request_refresh()
 
     async def async_delete_items(self, uids: list[str]) -> None:
         """Delete one or more items from Slate using a safe fetch-merge-encrypt-push cycle."""
         new_state = await self.client.async_delete_items(uids)
         self.async_set_updated_data(new_state)
-        await self.async_request_refresh()

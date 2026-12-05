@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import date, datetime, timedelta, timezone
+import logging
 from typing import Any
 
 import aiohttp
@@ -44,28 +45,64 @@ class SlateDecryptionError(SlateClientError):
     """Raised when the server returned data that cannot be decrypted with the invite code."""
 
 
-def _next_write_timestamp(previous_updated_at: str | None) -> str:
-    """Compute a strictly-increasing ISO-8601 UTC timestamp (> previous + 1s).
+_LOGGER = logging.getLogger(__name__)
+
+
+def _parse_utc_timestamp(raw_ts: Any) -> datetime | None:
+    """Parse an ISO-8601 timestamp string into an aware UTC datetime."""
+    if not raw_ts or not isinstance(raw_ts, str):
+        return None
+    text = raw_ts.strip()
+    if not text:
+        return None
+    try:
+        iso_text = text[:-1] + "+00:00" if text.endswith("Z") else text
+        parsed = datetime.fromisoformat(iso_text)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _collect_payload_timestamps(payload: dict[str, Any] | None) -> list[str]:
+    """Collect any embedded lastUpdatedAt strings inside a Slate sync payload."""
+    if not isinstance(payload, dict):
+        return []
+    found: list[str] = []
+    group = payload.get("group")
+    if isinstance(group, dict) and isinstance(group.get("lastUpdatedAt"), str):
+        found.append(group["lastUpdatedAt"])
+    folders = payload.get("folders")
+    if isinstance(folders, list):
+        for folder in folders:
+            if isinstance(folder, dict) and isinstance(folder.get("lastUpdatedAt"), str):
+                found.append(folder["lastUpdatedAt"])
+    return found
+
+
+def _next_write_timestamp(
+    previous_updated_at: str | None,
+    payload: dict[str, Any] | None = None,
+) -> str:
+    """Compute a strictly-increasing ISO-8601 UTC timestamp (> max previous + 1s).
 
     Slate's desktop/mobile sync client ignores remote updates unless
-    `cloudUpdatedAt.getTime() > localUpdatedAt.getTime() + 1000`.
+    `cloudUpdatedAt.getTime() > localUpdatedAt.getTime() + 1000` (v1.2.0) or
+    `cloudUpdatedAt.getTime() > localUpdatedAt.getTime()` (newer builds).
     """
     now = datetime.now(timezone.utc)
-    if previous_updated_at:
-        try:
-            prev_text = (
-                previous_updated_at[:-1] + "+00:00"
-                if previous_updated_at.endswith("Z")
-                else previous_updated_at
-            )
-            prev_dt = datetime.fromisoformat(prev_text)
-            if prev_dt.tzinfo is None:
-                prev_dt = prev_dt.replace(tzinfo=timezone.utc)
-            min_next = prev_dt.astimezone(timezone.utc) + timedelta(seconds=2)
-            if now < min_next:
-                now = min_next
-        except ValueError:
-            pass
+    candidates = [previous_updated_at, *_collect_payload_timestamps(payload)]
+    latest_prev: datetime | None = None
+    for raw_ts in candidates:
+        parsed = _parse_utc_timestamp(raw_ts)
+        if parsed is not None and (latest_prev is None or parsed > latest_prev):
+            latest_prev = parsed
+
+    if latest_prev is not None:
+        min_next = latest_prev + timedelta(seconds=2)
+        if now < min_next:
+            now = min_next
     return now.strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
@@ -173,6 +210,11 @@ class SlateSyncClient:
             async with self._session.post(url, json=body, timeout=timeout) as resp:
                 if resp.status != 200:
                     raise SlateConnectionError(f"Slate upload failed with HTTP {resp.status}")
+                _LOGGER.debug(
+                    "Pushed Slate sync update for room %s (updated_at=%s)",
+                    self._room_id[:8],
+                    updated_at,
+                )
         except (aiohttp.ClientError, asyncio.TimeoutError) as err:
             raise SlateConnectionError(f"Failed to push update to Slate server: {err}") from err
 
@@ -187,7 +229,7 @@ class SlateSyncClient:
         """Safe write cycle: fetch latest -> merge new item -> re-encrypt -> push."""
         async with self._write_lock:
             latest = await self.async_fetch_state()
-            new_ts = _next_write_timestamp(latest.updated_at)
+            new_ts = _next_write_timestamp(latest.updated_at, latest.payload)
             updated_payload, _ = apply_add_item(
                 latest.payload,
                 summary=summary,
@@ -220,7 +262,7 @@ class SlateSyncClient:
         """Safe write cycle: fetch latest -> merge card edit/toggle -> re-encrypt -> push."""
         async with self._write_lock:
             latest = await self.async_fetch_state()
-            new_ts = _next_write_timestamp(latest.updated_at)
+            new_ts = _next_write_timestamp(latest.updated_at, latest.payload)
             updated_payload = apply_update_item(
                 latest.payload,
                 uid=uid,
@@ -246,7 +288,7 @@ class SlateSyncClient:
         """Safe write cycle: fetch latest -> remove items -> re-encrypt -> push."""
         async with self._write_lock:
             latest = await self.async_fetch_state()
-            new_ts = _next_write_timestamp(latest.updated_at)
+            new_ts = _next_write_timestamp(latest.updated_at, latest.payload)
             updated_payload = apply_delete_items(
                 latest.payload,
                 uids=uids,
